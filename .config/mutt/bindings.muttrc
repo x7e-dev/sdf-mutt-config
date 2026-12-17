@@ -1,0 +1,59 @@
+# ==============================================================================
+# ~/.config/mutt/bindings.muttrc — SDF Public Access UNIX System
+# Vi-style navigation, live theme switching, sidebar controls, and URL picker.
+# ==============================================================================
+
+# Unbind 'g' so multi-key sequences ('gg', 'gr', 'g1'-'g5', etc.) work cleanly
+bind  index,pager g         noop
+
+# ------------------------------------------------------------------------------
+# Vi-Style Navigation & Actions
+# ------------------------------------------------------------------------------
+bind  index       gg        first-entry
+bind  index       G         last-entry
+bind  pager       gg        top
+bind  pager       G         bottom
+bind  pager       j         next-line
+bind  pager       k         previous-line
+
+bind  index,pager R         group-reply
+bind  index,pager gr        recall-message
+bind  index       <space>   collapse-thread
+
+# Verify PGP/S/MIME signature on demand ('gv')
+macro index       gv        "<enter-command>set crypt_verify_sig=yes<enter><display-message><enter-command>set crypt_verify_sig=no<enter>" "Verify PGP/S/MIME signature"
+macro pager       gv        "<enter-command>set crypt_verify_sig=yes<enter><exit><display-message><enter-command>set crypt_verify_sig=no<enter>" "Verify PGP/S/MIME signature"
+
+# Quick sort switching
+macro index       gd        "<enter-command>set sort=reverse-date<enter>" "Sort flat by date descending"
+macro index       gt        "<enter-command>set sort=threads<enter>"      "Sort by threads (newest first)"
+
+# Live readability & theme controls
+macro index,pager g1        "<enter-command>source ~/.config/mutt/themes/cobalt-lime.muttrc<enter>"    "Switch to Cobalt & Acid theme"
+macro index,pager g2        "<enter-command>source ~/.config/mutt/themes/steel-rose.muttrc<enter>"     "Switch to Steel & Rose theme"
+macro index,pager g3        "<enter-command>source ~/.config/mutt/themes/monochrome-pop.muttrc<enter>" "Switch to Graphite & Hi-Vis theme"
+macro index,pager g4        "<enter-command>source ~/.config/mutt/themes/synth-steel.muttrc<enter>"    "Switch to Midnight Cobalt & Pink theme"
+macro index,pager g5        "<enter-command>source ~/.config/mutt/themes/cobalt-steel.muttrc<enter>"   "Switch to Cobalt Steel theme"
+macro index,pager gT        "<enter-command>source ~/.config/mutt/themes/twilight.muttrc<enter>"       "Switch to Steel & Chartreuse theme"
+macro index,pager gE        "<enter-command>source ~/.config/mutt/themes/ember.muttrc<enter>"          "Switch to Warm Slate & Copper (Ember) theme"
+macro index,pager gL        "<enter-command>source ~/.config/mutt/themes/light.muttrc<enter>"          "Switch to Editorial Light theme"
+macro index,pager gD        "<enter-command>source ~/.config/mutt/themes/dark.muttrc<enter>"           "Switch to Calm Dark theme"
+macro index,pager gA        "<enter-command>source ~/.config/mutt/themes/readable.muttrc<enter>"       "Switch to Adaptive (readable) theme"
+macro index,pager gN        "<enter-command>source ~/.config/mutt/themes/tokyo-night.muttrc<enter>"    "Switch to Tokyo Night (16-color) theme"
+macro pager       gp        "<enter-command>set pager_index_lines=0<enter>"                            "Full-screen reading (hide mini-index)"
+macro pager       gP        "<enter-command>set pager_index_lines=12<enter>"                           "Show 12-line mini-index above pager"
+macro index,pager gh        "<enter-command>toggle help<enter>"                                        "Toggle top help bar"
+
+# ------------------------------------------------------------------------------
+# Sidebar Navigation (Ctrl+k / Ctrl+j / Ctrl+o / B)
+# ------------------------------------------------------------------------------
+bind  index,pager \Ck       sidebar-prev
+bind  index,pager \Cj       sidebar-next
+bind  index,pager \Co       sidebar-open
+bind  index,pager B         sidebar-toggle-visible
+
+# ------------------------------------------------------------------------------
+# URL Extraction (urlscan / urlview) & Attachment Viewing
+# ------------------------------------------------------------------------------
+macro index,pager \Cu       "<enter-command>set my_pipe_decode=\$pipe_decode; unset pipe_decode<enter><pipe-message>sh -c 'if command -v urlscan >/dev/null 2>&1; then exec urlscan; else exec urlview; fi'<enter><enter-command>set pipe_decode=\$my_pipe_decode<enter>" "Extract and open URLs (urlscan or urlview)"
+bind  attach      V         view-mailcap

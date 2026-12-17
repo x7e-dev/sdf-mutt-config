@@ -1,0 +1,240 @@
+#!/usr/bin/env perl
+# ==============================================================================
+# ~/.local/bin/mail-filter - Safe Mutt display_filter
+#
+# Purpose:
+#   1. Sanitizes untrusted ANSI escape sequences from incoming mail while
+#      preserving Mutt's internal attachment/protected-header markers
+#      (\e]8;...\a and \e]9;...\a), making 'set allow_ansi = yes' safe in the pager.
+#   2. Rewrites the RFC 5322 "Date:" header into the local system timezone
+#      (wrapped in eval {} so malformed dates never blank out the email body).
+#   3. Scrubs invisible Unicode preheader padding (U+034F, zero-width chars,
+#      soft hyphens, braille blanks) and normalizes exotic Unicode spaces so
+#      Mutt's pager never renders octal escape garbage.
+#   4. Statefully highlights inline unified diffs (git, got, OpenBSD cvs diff)
+#      using standard ANSI 16-color codes matching the Tokyo Night palette,
+#      tracking hunk line counts so prose bullets ('- item') never turn red.
+# ==============================================================================
+
+use strict;
+use warnings;
+use POSIX qw(strftime);
+use Time::Local qw(timegm);
+
+# Standard ECMA-48 ANSI SGR codes (30-37 + bold 1;) supported by Mutt's
+# allow_ansi parser. (Mutt ignores aixterm 90-97 codes; in Tokyo Night
+# 16-color palettes, 31/32/33/36 map to the same hex slots as bright accents.)
+my $RST   = "\e[0m";
+my $DIM   = "\e[1;30m";  # brightblack  (#414868)
+my $RED   = "\e[31m";    # red          (#f7768e) - removed lines
+my $GRN   = "\e[32m";    # green        (#9ece6a) - added lines
+my $YEL   = "\e[33m";    # yellow       (#e0af68) - --- / +++ paths
+my $CYN   = "\e[36m";    # cyan         (#7dcfff) - @@ hunk headers
+my $WHT   = "\e[1;37m";  # brightwhite  (#c0caf5) - diff / Index headers
+
+my %MONTH = (
+    Jan => 0, Feb => 1, Mar => 2, Apr => 3,
+    May => 4, Jun => 5, Jul => 6, Aug => 7,
+    Sep => 8, Oct => 9, Nov => 10, Dec => 11,
+);
+
+# Strip untrusted ANSI/terminal escape sequences while preserving Mutt's
+# internal attachment/protected-header markers (ESC ] 8|9 ; <digits> BEL).
+sub sanitize_ansi {
+    my ($s) = @_;
+    return $s if index($s, "\e") < 0;
+
+    my @saved;
+    $s =~ s/(\e\][89];\d+\a)/push(@saved, $1); "\x00NM" . $#saved . "\x00"/ge;
+
+    # Strip CSI sequences, OSC sequences, 2-byte ESC sequences, and stray ESCs
+    $s =~ s/\e\[[0-9;?]*[ -\/]*[@-~]//g;
+    $s =~ s/\e\][^\a\e]*(?:\a|\e\\)//g;
+    $s =~ s/\e[@-Z\\-_]//g;
+    $s =~ s/\e//g;
+
+    $s =~ s/\x00NM(\d+)\x00/$saved[$1]/g if @saved;
+    return $s;
+}
+
+my %TZ_OFFSET = (
+    UTC => 0, GMT => 0, UT => 0, Z => 0,
+    EDT => -4 * 3600, EST => -5 * 3600,
+    CDT => -5 * 3600, CST => -6 * 3600,
+    MDT => -6 * 3600, MST => -7 * 3600,
+    PDT => -7 * 3600, PST => -8 * 3600,
+);
+
+# Localize RFC 5322 Date: header safely; returns original line on any parse error
+sub localize_date {
+    my ($line) = @_;
+    if ($line =~ /^Date:\s*(?:[A-Za-z]+,\s*)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(?:([+-])(\d{2})(\d{2})|([A-Za-z]{1,4}))/i) {
+        my ($day, $mon_str, $year, $hour, $min, $sec, $sign, $tz_h, $tz_m, $tz_name) =
+            ($1, ucfirst(lc($2)), $3, $4, $5, $6 || 0, $7, $8, $9, defined($10) ? uc($10) : undef);
+        return $line unless exists $MONTH{$mon_str};
+        return $line if defined($tz_name) && !exists $TZ_OFFSET{$tz_name};
+
+        my $formatted = eval {
+            my $t = timegm($sec, $min, $hour, $day, $MONTH{$mon_str}, $year - 1900);
+            if (defined $sign) {
+                $t += ($sign eq '+' ? -1 : 1) * ($tz_h * 3600 + $tz_m * 60);
+            } elsif (defined $tz_name) {
+                $t -= $TZ_OFFSET{$tz_name};
+            }
+            strftime("Date: %a, %d %b %Y %H:%M:%S %z (%Z)\n", localtime($t));
+        };
+        return $formatted if defined $formatted && !$@;
+    }
+    return $line;
+}
+
+sub colorize {
+    my ($color, $line) = @_;
+    $line =~ s/(\r?\n)\z/$RST$1/ or $line .= $RST;
+    return $color . $line;
+}
+
+# Strip invisible marketing preheader padding (e.g. U+034F Combining Grapheme
+# Joiner, U+200B..U+200F zero-width chars, U+00AD soft hyphen, U+2800 braille
+# blank) and normalize exotic Unicode spaces (U+00A0, U+2000..U+200A figure/
+# hair spaces, U+202F, U+205F, U+3000) to normal ASCII spaces so Mutt's pager
+# never displays them as octal escape garbage (\200\207\217, \200\212).
+sub clean_invisible_unicode {
+    my ($s) = @_;
+    $s =~ s/(?:\xCD\x8F|\xC2\xAD|\xD8\x9C|\xE1\x85[\x9F\xA0]|\xE1\x9E[\xB4\xB5]|\xE1\xA0\x8E|\xE2\x80[\x8B-\x8F]|\xE2\x81[\xA0-\xA4\xAA-\xAF]|\xE2\xA0\x80|\xE3\x85\xA4|\xEF\xBB\xBF|\xEF\xBE\xA0)//g;
+    $s =~ s/(?:\xC2\xA0|\xE2\x80[\x80-\x8A\xAF]|\xE2\x81\x9F|\xE3\x80\x80)/ /g;
+    return $s;
+}
+
+my $in_headers  = 1;
+my $in_diff     = 0;  # inside diff metadata header (between diff/Index and @@)
+my $in_hunk     = 0;  # inside a @@ hunk
+my $old_rem     = 0;  # remaining old-file lines in current hunk
+my $new_rem     = 0;  # remaining new-file lines in current hunk
+my $blank_run   = 0;  # consecutive blank lines outside diff hunks
+
+# Maintain a 1-line lookahead buffer so standalone "--- ..." lines in prose
+# are only treated as diff headers when immediately followed by "+++ ...".
+my $next_line = <STDIN>;
+
+while (defined $next_line) {
+    my $line = sanitize_ansi($next_line);
+    $next_line = <STDIN>;
+    my $peek = defined($next_line) ? sanitize_ansi($next_line) : '';
+
+    # Header section (everything up to the first blank line)
+    if ($in_headers) {
+        if ($line =~ /^\r?\n\z/) {
+            $in_headers = 0;
+        } elsif ($line =~ /^Date:/i) {
+            $line = localize_date($line);
+        }
+        print $line;
+        next;
+    }
+
+    # Preserve Mutt internal marker lines untouched
+    if ($line =~ /^\e\][89];\d+\a/) {
+        $in_diff = 0;
+        $in_hunk = 0;
+        $old_rem = $new_rem = 0;
+        print $line;
+        next;
+    }
+
+    # Standard RFC 3676 signature delimiter always terminates diff state
+    if ($line =~ /^-- \r?\n\z/) {
+        $in_diff = 0;
+        $in_hunk = 0;
+        $old_rem = $new_rem = 0;
+        print $line;
+        next;
+    }
+
+    # Active unified-diff hunk body (tracked via exact @@ line counts)
+    if ($in_hunk && ($old_rem > 0 || $new_rem > 0)) {
+        $blank_run = 0;
+        if ($line =~ /^\+/) {
+            $new_rem-- if $new_rem > 0;
+            $in_hunk = 0 if $old_rem == 0 && $new_rem == 0;
+            print colorize($GRN, $line);
+            next;
+        } elsif ($line =~ /^-/) {
+            $old_rem-- if $old_rem > 0;
+            $in_hunk = 0 if $old_rem == 0 && $new_rem == 0;
+            print colorize($RED, $line);
+            next;
+        } elsif ($line =~ /^ / || $line =~ /^\r?\n\z/) {
+            $old_rem-- if $old_rem > 0;
+            $new_rem-- if $new_rem > 0;
+            $in_hunk = 0 if $old_rem == 0 && $new_rem == 0;
+            print $line;
+            next;
+        } elsif ($line =~ /^\\ No newline at end of file/) {
+            print colorize($DIM, $line);
+            next;
+        } else {
+            # Unexpected non-hunk line: exit hunk state and re-evaluate line below
+            $in_hunk = 0;
+            $old_rem = $new_rem = 0;
+        }
+    }
+
+    # Unified diff hunk header: @@ -old_start[,old_count] +new_start[,new_count] @@
+    if ($line =~ /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/) {
+        $old_rem = defined($2) ? $2 + 0 : 1;
+        $new_rem = defined($4) ? $4 + 0 : 1;
+        $in_diff = 1;
+        $in_hunk = ($old_rem > 0 || $new_rem > 0) ? 1 : 0;
+        print colorize($CYN, $line);
+        next;
+    }
+
+    # Diff section openers: git diff, OpenBSD cvs diff (Index:), got diff (blob - / file +)
+    if ($line =~ /^(?:diff\s+(?:--git|-\S+)|Index:\s+\S|blob\s+-\s+\S)/) {
+        $in_diff = 1;
+        $in_hunk = 0;
+        $old_rem = $new_rem = 0;
+        print colorize($WHT, $line);
+        next;
+    }
+
+    # Bare "--- <path>" starts a diff only if followed immediately by "+++ <path>"
+    if ($line =~ /^---\s+\S/ && ($in_diff || $peek =~ /^\+\+\+\s+\S/)) {
+        $in_diff = 1;
+        print colorize($YEL, $line);
+        next;
+    }
+
+    # Diff metadata lines valid only while already in diff context
+    if ($in_diff) {
+        if ($line =~ /^\+\+\+\s+\S/) {
+            print colorize($YEL, $line);
+            next;
+        } elsif ($line =~ /^={10,}\r?\n\z/) {
+            print colorize($DIM, $line);
+            next;
+        } elsif ($line =~ /^(?:RCS file:|retrieving revision |index [0-9a-f]+\.\.|file\s+\+\s+|new file mode |deleted file mode |old mode |new mode |similarity index |rename from |rename to |copy from |copy to |Binary files )/) {
+            print colorize($WHT, $line);
+            next;
+        } else {
+            # Non-diff line outside a hunk leaves diff mode
+            $in_diff = 0;
+        }
+    }
+
+    # Strip invisible marketing preheader fillers & exotic Unicode spaces
+    # outside diff hunks, and collapse bloated filler-only blank gaps.
+    $line = clean_invisible_unicode($line);
+    if ($line =~ /^[ \t]+\r?\n\z/) {
+        $line = "\n";
+    }
+    if ($line =~ /^\r?\n\z/) {
+        $blank_run++;
+        next if $blank_run > 2;
+    } else {
+        $blank_run = 0;
+    }
+
+    print $line;
+}

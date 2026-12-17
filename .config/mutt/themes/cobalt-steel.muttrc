@@ -1,0 +1,70 @@
+# ==============================================================================
+# ~/.config/mutt/themes/cobalt-steel.muttrc
+# Cobalt Steel — Balanced 256-Color Dark Theme (seamless 'default' bg).
+# Combines the royal-cobalt, neon-lime, and electric-pink energy of g1 & g4
+# with the eye-friendly contrast and calm surfaces of g2.
+# Live switch: g5 (Cobalt Steel, default) | g1-g4 (Custom Set) | gT/gE/gD/gL/gA/gN
+# ==============================================================================
+
+uncolor index *
+uncolor header *
+uncolor body *
+
+# General UI & Chrome
+color normal            default         default
+color error             bold color204   default
+color message           color149        default
+color tilde             color239        default
+color prompt            bold color222   default
+color search            bold color232   color154
+
+# Cursor & Status Bar (royal cobalt cursor + crisp white on deep charcoal)
+color indicator         bold color231   color25
+color status            bold color231   color237
+
+# Sidebar
+color sidebar_divider   color240        default
+color sidebar_spoolfile bold color231   default
+color sidebar_new       bold color75    default
+color sidebar_flagged   bold color212   default
+color sidebar_highlight bold color231   color25
+color sidebar_indicator bold color154   color237
+
+# Index: Tree & Message States (evaluated top-to-bottom; last match wins)
+color tree              color68         default
+color index             default         default         "~A"
+color index             color250        default         "~l"
+color index             color109        default         "~Q"
+color index             color175        default         "~P"
+color index             color110        default         "~v"
+color index             bold color75    default         "~N | ~O"
+color index             bold color154   default         "(~N | ~O) ~p"
+color index             bold color212   default         "~F"
+color index             bold color222   default         "~T"
+color index             color241        default         "~D"
+
+# Pager: Headers (crisp white subject, cobalt sender, chartreuse date, pink reply-to)
+color hdrdefault        color245        default
+color header            bold color231   default         "^Subject:"
+color header            bold color75    default         "^From:"
+color header            color250        default         "^(To|Cc|Bcc):"
+color header            color212        default         "^Reply-To:"
+color header            color149        default         "^Date:"
+
+# Pager: Quotes, Signatures & Attachments (cobalt -> chartreuse -> rose pink -> yellow -> grey)
+color signature         color244        default
+color attachment        bold color154   color237
+color quoted            color75         default
+color quoted1           color149        default
+color quoted2           color211        default
+color quoted3           color222        default
+color quoted4           color245        default
+
+# Pager: Typography, Links, Inline Code & PGP/GPG Status
+color body              color222        default         "^On .+ wrote:$"
+color body              color240        default         "^[-=_]{4,}$"
+color body              underline color75 default       "((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)\"'\t]+"
+color body              color211        default         "[-a-z_0-9.+]+@[-a-z_0-9.]+"
+color body              color149        default         '`[^`\r\n]+`'
+color body              bold color149   default         "^\\[-- (PGP|End of PGP|The following data is signed|This message is signed).*--\\]$"
+color body              bold color204   default         "^\\[-- (Error|Warning|BAD).*--\\]$"

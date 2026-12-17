@@ -1,0 +1,70 @@
+# ==============================================================================
+# ~/.config/mutt/themes/monochrome-pop.muttrc
+# Graphite & Hi-Vis — Swiss Editorial 256-Color Dark Theme (seamless bg).
+# Black, graphite, silver, and pure white chrome with surgical pops of signal
+# yellow, hot pink, neon lime, and ice blue only where attention belongs.
+# Live switch: g5 (Cobalt Steel, default) | g1-g4 (Custom Set) | gT/gE/gD/gL/gA/gN
+# ==============================================================================
+
+uncolor index *
+uncolor header *
+uncolor body *
+
+# General UI & Chrome
+color normal            default         default
+color error             bold color205   default
+color message           color118        default
+color tilde             color238        default
+color prompt            bold color220   default
+color search            bold color232   color220
+
+# Cursor & Status Bar (black ink on crisp silver-white + signal yellow on near-black)
+color indicator         bold color232   color252
+color status            bold color220   color234
+
+# Sidebar
+color sidebar_divider   color239        default
+color sidebar_spoolfile bold color231   default
+color sidebar_new       bold color231   default
+color sidebar_flagged   bold color205   default
+color sidebar_highlight bold color232   color252
+color sidebar_indicator bold color220   color234
+
+# Index: Tree & Message States (evaluated top-to-bottom; last match wins)
+color tree              color243        default
+color index             color249        default         "~A"
+color index             color246        default         "~l"
+color index             color244        default         "~Q"
+color index             color117        default         "~P"
+color index             color252        default         "~v"
+color index             bold color231   default         "~N | ~O"
+color index             bold color220   default         "(~N | ~O) ~p"
+color index             bold color205   default         "~F"
+color index             bold color118   default         "~T"
+color index             color239        default         "~D"
+
+# Pager: Headers
+color hdrdefault        color244        default
+color header            bold color231   default         "^Subject:"
+color header            bold color220   default         "^From:"
+color header            color250        default         "^(To|Cc|Bcc):"
+color header            color205        default         "^Reply-To:"
+color header            color246        default         "^Date:"
+
+# Pager: Quotes, Signatures & Attachments
+color signature         color243        default
+color attachment        bold color118   color234
+color quoted            color117        default
+color quoted1           color118        default
+color quoted2           color205        default
+color quoted3           color220        default
+color quoted4           color245        default
+
+# Pager: Typography, Links, Inline Code & PGP/GPG Status
+color body              color220        default         "^On .+ wrote:$"
+color body              color239        default         "^[-=_]{4,}$"
+color body              underline color117 default      "((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)\"'\t]+"
+color body              color205        default         "[-a-z_0-9.+]+@[-a-z_0-9.]+"
+color body              color118        default         '`[^`\r\n]+`'
+color body              bold color118   default         "^\\[-- (PGP|End of PGP|The following data is signed|This message is signed).*--\\]$"
+color body              bold color205   default         "^\\[-- (Error|Warning|BAD).*--\\]$"

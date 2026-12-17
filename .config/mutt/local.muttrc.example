@@ -1,0 +1,33 @@
+# ==============================================================================
+# ~/.config/mutt/local.muttrc
+# Personal overrides for your SDF account (never overwritten by install.sh).
+# ==============================================================================
+
+# Display name shown in the From: header
+set realname = "Your Name"
+
+# Uncomment if you use a custom SDF vhost or alternate address:
+# set from = "you@example.org"
+# alternates "^($USER@(sdf\\.org|freeshell\\.org)|you@example\\.org)$"
+
+# Uncomment to show an existing ~/mbox file in the sidebar:
+# mailboxes -label "mbox" "~/mbox"
+
+# Uncomment to pin a different default theme (see ~/.config/mutt/colors.muttrc):
+# source "~/.config/mutt/themes/ember.muttrc"
+
+# Uncomment if you prefer a specific editor (e.g., nano, mg, nvi):
+# set editor = "nano"
+
+# Uncomment if you use Maildir on MetaArray instead of the /mail/$USER mbox spool:
+# set mbox_type = Maildir
+# set folder    = "~/Maildir"
+# set spoolfile = "~/Maildir/.inbox/"
+# set record    = "+.Sent"
+# set postponed = "+.Drafts"
+# set trash     = "+.Trash"
+# unmailboxes *
+# mailboxes -label "Inbox"  "~/Maildir/.inbox/"
+# mailboxes -label "Sent"   "+.Sent"
+# mailboxes -label "Drafts" "+.Drafts"
+# mailboxes -label "Trash"  "+.Trash"

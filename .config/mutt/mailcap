@@ -1,0 +1,10 @@
+# ==============================================================================
+# ~/.config/mutt/mailcap — SDF Public Access UNIX System
+# Terminal-only MIME handlers for SSH sessions (no GUI openers).
+# ==============================================================================
+
+# Interactive HTML viewer in the attachment menu ('v' -> 'V'): w3m, else lynx
+text/html; sh -c 'if command -v w3m >/dev/null 2>&1; then exec w3m -T text/html -no-cookie "$1"; else exec lynx -force_html "$1"; fi' _ %s; needsterminal; nametemplate=%s.html
+
+# Inline plain-text HTML dump for Mutt's pager ('auto_view text/html')
+text/html; sh -c 'if command -v w3m >/dev/null 2>&1; then exec w3m -I "${1:-utf-8}" -O UTF-8 -T text/html -no-cookie -o display_image=0 -o ignore_null_img_alt=0 -dump -cols 88; else exec lynx -stdin -dump -nolist -width=88; fi' _ %{charset}; copiousoutput;

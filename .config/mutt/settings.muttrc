@@ -1,0 +1,171 @@
+# ==============================================================================
+# ~/.config/mutt/settings.muttrc — SDF Public Access UNIX System
+# Generic single-account settings tuned for SDF's NetBSD shell servers.
+# Personal overrides (realname, Maildir, extra mailboxes) go in local.muttrc.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Identity & Local MTA
+# ------------------------------------------------------------------------------
+# Set your display name in ~/.config/mutt/local.muttrc (e.g. set realname = "...")
+set from                        = "$USER@sdf.org"
+set use_from                    = yes
+set envelope_from               = yes
+
+# Recognize standard SDF aliases for ~P self-highlighting, metoo=no, and replies
+alternates "^$USER@(sdf\\.org|freeshell\\.org|sdf\\.lonestar\\.org)$"
+set reverse_name                = yes
+
+# Send directly through SDF's local MTA
+set sendmail                    = "/usr/sbin/sendmail -oem -oi"
+set sendmail_wait               = 0
+
+# ------------------------------------------------------------------------------
+# Local Spool, Folders & Caching
+# ------------------------------------------------------------------------------
+# Default SDF shell mail layout: mbox spool in /mail/$USER, folders in ~/mail
+set mbox_type                   = mbox
+set spoolfile                   = "/mail/$USER"
+set folder                      = "~/mail"
+set copy                        = yes
+set record                      = "+sent-mail"
+set postponed                   = "+postponed-msgs"
+set trash                       = "+Trash"
+
+# Never move read mail out of /mail/$USER into ~/mbox
+set move                        = no
+set mark_old                    = no
+set delete                      = yes
+set confirmappend               = no
+
+# Register primary SDF mailboxes for the sidebar and 'c' folder switching
+unmailboxes *
+mailboxes -label "Inbox"  "/mail/$USER"
+mailboxes -label "Sent"   "+sent-mail"
+mailboxes -label "Saved"  "+saved-messages"
+mailboxes -label "Drafts" "+postponed-msgs"
+mailboxes -label "Trash"  "+Trash"
+
+# Local header cache and private 0700 temp directory
+set header_cache                = "~/.cache/mutt/headers"
+set tmpdir                      = "~/.cache/mutt/tmp"
+
+set read_inc                    = 1000
+set write_inc                   = 1000
+set time_inc                    = 250
+
+set mail_check                  = 60
+set timeout                     = 15
+set mail_check_stats            = yes
+set mail_check_stats_interval   = 120
+set sleep_time                  = 0
+set quit                        = ask-yes
+
+# ------------------------------------------------------------------------------
+# Composition & Plain-Text Outbound Hygiene
+# ------------------------------------------------------------------------------
+# Uses vim if installed (jumping straight past headers), else falls back to $EDITOR/vi
+set editor                      = "sh -c 'if command -v vim >/dev/null 2>&1; then exec vim +\":silent! /^$/\" -c noh \"$1\"; else exec \"${EDITOR:-vi}\" \"$1\"; fi' _"
+set edit_headers                = yes
+set fast_reply                  = yes
+set abort_nosubject             = yes
+set abort_unmodified            = yes
+
+set include                     = yes
+set indent_string               = "> "
+set attribution                 = "On %d, %n wrote:"
+
+# Bottom-posted signature with standard RFC 3676 '-- ' delimiter
+set signature                   = "~/.config/mutt/signature"
+set sig_on_top                  = no
+set sig_dashes                  = yes
+
+# Mailing list reply hygiene
+set followup_to                 = yes
+set honor_followup_to           = yes
+set metoo                       = no
+set reply_to                    = ask-yes
+
+# Strict plain-text outbound formatting
+set charset                     = "utf-8"
+set send_charset                = "us-ascii:utf-8"
+set text_flowed                 = no
+set send_multipart_alternative  = no
+set encode_from                 = no
+
+# Inline plain-text forwarding
+set mime_forward                = no
+set forward_quote               = no
+set forward_format              = "Fwd: %s"
+set forward_attachments         = yes
+
+# Warn before sending if the body mentions an attachment but none is attached
+set abort_noattach              = ask-yes
+set abort_noattach_regexp       = "\\<(attach|attached|attaching|attachment|attachments|enclose|enclosed)\\>"
+
+set rfc2047_parameters          = yes
+set user_agent                  = no
+
+# Never auto-sign/encrypt; verify on demand with 'gv'
+set crypt_verify_sig            = no
+set crypt_autosign              = no
+set crypt_autoencrypt           = no
+set crypt_replysign             = no
+set crypt_replysignencrypted    = yes
+
+# ------------------------------------------------------------------------------
+# Threading, Index & Status Bar
+# ------------------------------------------------------------------------------
+set sort                        = threads
+set sort_thread_groups          = reverse-last-date
+set sort_aux                    = date
+set strict_threads              = yes
+set collapse_unread             = no
+
+set index_format                = " %Z  %[%Y-%m-%d %H:%M]  %-22.22F  %?M?[%M] ?%s"
+set status_format               = "-[ $USER@sdf.org: %f ]-[ Msgs:%?M?%M/?%m%?n? New:%n?%?d? Del:%d?%?t? Tag:%t? ]-%>-(%P)-"
+set ascii_chars                 = no
+
+# ------------------------------------------------------------------------------
+# Pager, Header Weeding & Terminal MIME Handling
+# ------------------------------------------------------------------------------
+ignore *
+unignore From: To: Cc: Bcc: Date: Subject: Reply-To:
+unhdr_order *
+hdr_order Date: From: To: Cc: Bcc: Reply-To: Subject:
+
+# Pre-process messages via ~/.local/bin/mail-filter (pure core Perl)
+set display_filter              = "$HOME/.local/bin/mail-filter"
+set allow_ansi                  = yes
+
+set smart_wrap                  = yes
+set wrap                        = 90
+set pager_index_lines           = 12
+set pager_context               = 3
+set pager_stop                  = yes
+set tilde                       = yes
+set markers                     = no
+
+set mailcap_path                = "~/.config/mutt/mailcap"
+alternative_order text/plain text/enriched text/html
+auto_view text/html
+
+set pipe_decode                 = yes
+set pipe_split                  = no
+
+# ------------------------------------------------------------------------------
+# Native Mutt Aliases (no external address book required)
+# ------------------------------------------------------------------------------
+set alias_file                  = "~/.config/mutt/aliases"
+source "~/.config/mutt/aliases"
+
+# ------------------------------------------------------------------------------
+# Sidebar Configuration
+# ------------------------------------------------------------------------------
+set sidebar_visible             = yes
+set sidebar_width               = 22
+set sidebar_divider_char        = " │ "
+set sidebar_short_path          = no
+set sidebar_folder_indent       = no
+set sidebar_sort_method         = unsorted
+set sidebar_format              = "%B%?F? [%F]?%* %?N?%N/?%S"

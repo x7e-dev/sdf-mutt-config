@@ -1,0 +1,17 @@
+# ==============================================================================
+# ~/.config/mutt/muttrc — SDF Public Access UNIX System
+# Drop-in single-account Mutt configuration for SDF shell accounts.
+# ==============================================================================
+
+# Core behavior, /mail/$USER spool, ~/mail folders, formatting, and sidebar
+source "~/.config/mutt/settings.muttrc"
+
+# Vi-style navigation, live theme toggles, sidebar controls, and URL extraction
+source "~/.config/mutt/bindings.muttrc"
+
+# Active terminal color theme (defaults to themes/cobalt-steel.muttrc)
+source "~/.config/mutt/colors.muttrc"
+
+# Personal overrides (realname, custom folders/Maildir, extra mailboxes)
+# Created from local.muttrc.example by install.sh and never overwritten.
+source "~/.config/mutt/local.muttrc"

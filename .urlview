@@ -1,0 +1,9 @@
+# ==============================================================================
+# ~/.urlview — SDF Public Access UNIX System
+# Extracts URLs from piped email messages (Ctrl+u in Mutt) and opens them
+# in w3m or lynx over SSH.
+# ==============================================================================
+
+REGEXP (((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)"'\t]+)
+
+COMMAND sh -c "if command -v w3m >/dev/null 2>&1; then exec w3m \"\$1\"; else exec lynx \"\$1\"; fi" sh

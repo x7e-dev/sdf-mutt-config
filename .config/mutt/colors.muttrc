@@ -1,0 +1,22 @@
+# ==============================================================================
+# ~/.config/mutt/colors.muttrc
+# Active Mutt color theme selector.
+#
+# Available themes under ~/.config/mutt/themes/:
+#   Custom 256-color dark set (live switch with g1-g5):
+#   - cobalt-lime.muttrc    : g1 — Cobalt & Acid (white, black, steel, neon lime, hot pink, yellow)
+#   - steel-rose.muttrc     : g2 — Steel & Rose (brushed steel, grey, white, pink, yellow, chartreuse)
+#   - monochrome-pop.muttrc : g3 — Graphite & Hi-Vis (black/grey/white + signal yellow, pink, neon lime)
+#   - synth-steel.muttrc    : g4 — Midnight Cobalt & Pink (royal cobalt, electric pink, sky blue, lime, yellow)
+#   - cobalt-steel.muttrc   : g5 — Cobalt Steel (default — g1/g4 energy with g2 eye comfort)
+#
+#   Additional themes (live switch with gT/gE/gD/gL/gA/gN):
+#   - twilight.muttrc       : gT — Steel & Chartreuse
+#   - ember.muttrc          : gE — Warm Slate & Copper
+#   - dark.muttrc           : gD — Calm 256-color Dark
+#   - light.muttrc          : gL — Editorial 256-color Light
+#   - readable.muttrc       : gA — Adaptive 256-color
+#   - tokyo-night.muttrc    : gN — 16-color Tokyo Night
+# ==============================================================================
+
+source "~/.config/mutt/themes/cobalt-steel.muttrc"

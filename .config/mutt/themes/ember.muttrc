@@ -1,0 +1,70 @@
+# ==============================================================================
+# ~/.config/mutt/themes/ember.muttrc
+# Warm Slate & Copper 256-Color Dark Theme — seamless 'default' background.
+# Warm parchment, sand, and amber focus balanced against steel-blue lists,
+# headers, thread trees, and links (zero neon).
+# Live switch: g5 (Cobalt Steel, default) | g1-g4 (Custom Set) | gT/gE/gD/gL/gA/gN
+# ==============================================================================
+
+uncolor index *
+uncolor header *
+uncolor body *
+
+# General UI & Chrome (seamless native dark terminal background)
+color normal            default         default
+color error             bold color167   default
+color message           color108        default
+color tilde             color239        default
+color prompt            bold color215   default
+color search            bold color232   color215
+
+# Cursor & Status Bar (warm sand highlight bar + warm sand on dark charcoal)
+color indicator         bold color232   color180
+color status            bold color180   color236
+
+# Sidebar
+color sidebar_divider   color240        default
+color sidebar_spoolfile bold color223   default
+color sidebar_new       bold color179   default
+color sidebar_flagged   bold color173   default
+color sidebar_highlight bold color232   color180
+color sidebar_indicator bold color180   color236
+
+# Index: Tree & Message States (evaluated top-to-bottom; last match wins)
+color tree              color67         default
+color index             default         default         "~A"
+color index             color110        default         "~l"
+color index             color246        default         "~Q"
+color index             color109        default         "~P"
+color index             color144        default         "~v"
+color index             bold color223   default         "~N | ~O"
+color index             bold color215   default         "(~N | ~O) ~p"
+color index             bold color173   default         "~F"
+color index             bold color108   default         "~T"
+color index             color241        default         "~D"
+
+# Pager: Headers (warm amber subject paired with steel-blue sender & neutral grays)
+color hdrdefault        color245        default
+color header            bold color215   default         "^Subject:"
+color header            bold color110   default         "^From:"
+color header            color250        default         "^(To|Cc|Bcc):"
+color header            color109        default         "^Reply-To:"
+color header            color180        default         "^Date:"
+
+# Pager: Quotes, Signatures & Attachments (warm sand -> steel blue -> sage -> copper)
+color signature         color244        default
+color attachment        bold color215   color236
+color quoted            color180        default
+color quoted1           color110        default
+color quoted2           color108        default
+color quoted3           color173        default
+color quoted4           color245        default
+
+# Pager: Typography, Links, Inline Code & PGP/GPG Status
+color body              color180        default         "^On .+ wrote:$"
+color body              color240        default         "^[-=_]{4,}$"
+color body              underline color110 default      "((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)\"'\t]+"
+color body              color180        default         "[-a-z_0-9.+]+@[-a-z_0-9.]+"
+color body              color223        default         '`[^`\r\n]+`'
+color body              bold color108   default         "^\\[-- (PGP|End of PGP|The following data is signed|This message is signed).*--\\]$"
+color body              bold color167   default         "^\\[-- (Error|Warning|BAD).*--\\]$"

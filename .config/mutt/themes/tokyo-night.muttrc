@@ -1,0 +1,59 @@
+# ==============================================================================
+# ~/.config/mutt/themes/tokyo-night.muttrc
+# Tokyo Night ANSI 16-Color Scheme for Mutt (for terminals using a Tokyo Night
+# 16-color palette such as OpenBSD xterm/cwm, Alacritty, Kitty, Foot, WezTerm).
+# Live switch: g5 (Cobalt Steel, default) | g1-g4 (Custom Set) | gT/gE/gD/gL/gA/gN
+# ==============================================================================
+
+uncolor index *
+uncolor header *
+uncolor body *
+
+# General UI & Chrome
+color normal            default         default
+color error             brightred       default
+color message           brightcyan      default
+color tilde             brightblack     default
+color prompt            brightyellow    default
+color search            black           brightyellow
+
+# Cursor & Status Bar
+color indicator         bold brightwhite brightblack
+color status            bold brightwhite black
+
+# Sidebar
+color sidebar_divider   brightblack     default
+color sidebar_spoolfile brightwhite     default
+color sidebar_new       brightblue      default
+color sidebar_flagged   brightred       default
+color sidebar_highlight brightwhite     brightblack
+color sidebar_indicator brightcyan      black
+
+# Index: Tree & Message States
+color tree              cyan            default
+color index             default         default         "~A"
+color index             bold brightblue default         "~N | ~O"
+color index             brightmagenta   default         "~P"
+color index             brightyellow    default         "~F"
+color index             brightgreen     default         "~T"
+color index             brightblack     default         "~D"
+
+# Pager: Message Headers
+color hdrdefault        cyan            default
+color header            bold brightwhite default        "^Subject:"
+color header            bold brightblue default         "^From:"
+color header            default         default         "^(To|Cc|Bcc):"
+color header            brightcyan      default         "^Date:"
+
+# Pager: Quotes, Signatures & Attachments
+color signature         white           default
+color attachment        bold brightmagenta default
+color quoted            brightcyan      default
+color quoted1           green           default
+color quoted2           magenta         default
+color quoted3           yellow          default
+color quoted4           red             default
+
+# Pager: URLs & Email Addresses
+color body              underline brightcyan default    "((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)\"'\t]+"
+color body              bold brightcyan default         "[-a-z_0-9.+]+@[-a-z_0-9.]+"

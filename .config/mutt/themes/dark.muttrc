@@ -1,0 +1,60 @@
+# ==============================================================================
+# ~/.config/mutt/themes/dark.muttrc
+# Calm 256-Color Dark Theme — seamless 'default' background (zero patchiness
+# on Tokyo Night, macOS Pro, iTerm2, Ghostty, Alacritty, and tmux dark themes).
+# Live switch: g5 (Cobalt Steel, default) | g1-g4 (Custom Set) | gT/gE/gD/gL/gA/gN
+# ==============================================================================
+
+uncolor index *
+uncolor header *
+uncolor body *
+
+# General UI & Chrome (seamless native dark terminal background)
+color normal            default         default
+color error             bold color210   default
+color message           color114        default
+color tilde             color242        default
+color prompt            bold color222   default
+color search            bold color232   color222
+
+# Cursor & Status Bar (elevated neutral charcoal highlight + sleek dark slate bar)
+color indicator         bold color231   color239
+color status            bold color231   color236
+
+# Sidebar
+color sidebar_divider   color242        default
+color sidebar_spoolfile bold color231   default
+color sidebar_new       bold color111   default
+color sidebar_flagged   bold color222   default
+color sidebar_highlight bold color231   color239
+color sidebar_indicator bold color111   color236
+
+# Index: Tree & Message States
+color tree              color246        default
+color index             default         default         "~A"
+color index             bold color111   default         "~N | ~O"
+color index             color183        default         "~P"
+color index             bold color222   default         "~F"
+color index             color114        default         "~T"
+color index             color245        default         "~D"
+
+# Pager: Headers (all > 7:1 contrast, zero harsh neon)
+color hdrdefault        color248        default
+color header            bold color231   default         "^Subject:"
+color header            bold color111   default         "^From:"
+color header            default         default         "^(To|Cc|Bcc):"
+color header            color248        default         "^Date:"
+
+# Pager: Quotes, Signatures, Attachments & Typography
+color signature         color247        default
+color attachment        bold color111   color236
+color quoted            color110        default
+color quoted1           color108        default
+color quoted2           color180        default
+color quoted3           color175        default
+color quoted4           color248        default
+
+color body              bold color248   default         "^On .+ wrote:$"
+color body              color242        default         "^[-=_]{4,}$"
+color body              underline color111 default      "((https?|ftp|gemini|gopher)://|(mailto|file):)[^ >)\"'\t]+"
+color body              color110        default         "[-a-z_0-9.+]+@[-a-z_0-9.]+"
