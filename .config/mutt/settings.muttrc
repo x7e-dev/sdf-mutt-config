@@ -38,7 +38,7 @@ set mark_old                    = no
 set delete                      = yes
 set confirmappend               = no
 
-# Register primary SDF mailboxes for the sidebar and 'c' folder switching
+# Register primary SDF mailboxes for 'gm' / 'y' / 'c' folder switching
 unmailboxes *
 mailboxes -label "Inbox"  "/mail/$USER"
 mailboxes -label "Sent"   "+sent-mail"
@@ -158,14 +158,3 @@ set pipe_split                  = no
 # ------------------------------------------------------------------------------
 set alias_file                  = "~/.config/mutt/aliases"
 source "~/.config/mutt/aliases"
-
-# ------------------------------------------------------------------------------
-# Sidebar Configuration
-# ------------------------------------------------------------------------------
-set sidebar_visible             = yes
-set sidebar_width               = 22
-set sidebar_divider_char        = " │ "
-set sidebar_short_path          = no
-set sidebar_folder_indent       = no
-set sidebar_sort_method         = unsorted
-set sidebar_format              = "%B%?F? [%F]?%* %?N?%N/?%S"

@@ -10,7 +10,7 @@ It works directly against SDF's local mail spool (`/mail/$USER`) and `~/mail` fo
 - **Safe for existing mail**: `set move = no` leaves read messages in `/mail/$USER` instead of moving them to `~/mbox`. The installer never touches `~/mail/*` or `~/mbox`, backs up any modified config files, and never overwrites your `local.muttrc`, `signature`, or `aliases`.
 - **Clean plain-text mail**: Strict `text/plain` outbound mail (`send_multipart_alternative = no`, `text_flowed = no`), 72-column wrapping in Vim, bottom-posted `-- ` signatures, and an attachment-forget warning (`abort_noattach`).
 - **Readable terminal pager**: Includes a pure-Perl `mail-filter` that strips untrusted ANSI codes, localizes `Date:` headers, removes invisible Unicode preheader junk, and highlights inline diffs, plus a terminal-only `mailcap` (`w3m` with `lynx` fallback).
-- **Vi keybindings & 11 live themes**: Switch themes on the fly (`g1`–`g5`, `gT`/`gE`/`gD`/`gL`/`gA`/`gN`), toggle the sidebar (`B`), or extract URLs (`Ctrl+u`).
+- **Vi keybindings & 11 live themes**: Switch themes on the fly (`g1`–`g5`, `gT`/`gE`/`gD`/`gL`/`gA`/`gN`), jump between mailboxes (`gi`/`gs`/`gm`), or extract URLs (`Ctrl+u`).
 - **POSIX installer**: `install.sh` uses only `/bin/sh` and base NetBSD utilities (`mkdir`, `cp`, `chmod`, `cmp`, `date`).
 
 ## Step-by-Step Setup (Right from Your SDF Shell)
@@ -52,7 +52,7 @@ From `~/sdf-mutt-config` on SDF:
 - Install configs into `~/.config/mutt/` (`0700`/`0600`), `~/.local/bin/mail-filter`, `~/.vim/after/ftplugin/mail.vim`, and `~/.urlview`.
 - Back up any modified existing config files to `~/.cache/mutt/backup-YYYYMMDD-HHMMSS/`.
 - Create `~/.config/mutt/local.muttrc`, `~/.config/mutt/signature`, `~/.config/mutt/aliases`, and a baseline `~/.vimrc` (from `.vim/vimrc.example`, enabling `filetype plugin indent on` so `mail.vim` loads) only if they do not already exist.
-- Automatically add `~/mbox` to your sidebar in `local.muttrc` if you already have a non-empty `~/mbox`.
+- Automatically add `~/mbox` to your mailbox list in `local.muttrc` if you already have a non-empty `~/mbox`.
 
 ### 3. Check for a legacy `~/.muttrc`
 
@@ -88,7 +88,7 @@ ${EDITOR:-vi} ~/.config/mutt/signature
 mutt
 ```
 
-Your inbox (`/mail/$USER`) and `~/mail` folders will appear in the sidebar.
+Your inbox (`/mail/$USER`) opens immediately; press `gm` (or `y`) to browse your `~/mail` folders, `gi` for Inbox, and `gs` for Sent.
 
 ## Keybindings
 
@@ -100,8 +100,7 @@ Your inbox (`/mail/$USER`) and `~/mail` folders will appear in the sidebar.
 | `m` / `r` / `R` | Index, Pager | New mail / reply / group reply |
 | `gr` | Index, Pager | Recall postponed draft |
 | `gd` / `gt` | Index | Sort flat by date descending / threaded |
-| `Ctrl+j` / `Ctrl+k` / `Ctrl+o` | Index, Pager | Sidebar next / previous / open mailbox |
-| `B` | Index, Pager | Show / hide sidebar |
+| `gi` / `gs` / `gm` | Index, Pager | Go to Inbox / Sent / browse all mailboxes |
 | `g1`–`g5` | Index, Pager | Switch primary 256-color dark themes (`g5` = Cobalt Steel default) |
 | `gT` `gE` `gD` `gL` `gA` `gN` | Index, Pager | Switch Twilight / Ember / Dark / Light / Adaptive / Tokyo Night (16-color) |
 | `gp` / `gP` | Pager | Full-screen pager / 12-line split view |

@@ -10,7 +10,7 @@ set realname = "Your Name"
 # set from = "you@example.org"
 # alternates "^($USER@(sdf\\.org|freeshell\\.org)|you@example\\.org)$"
 
-# Uncomment to show an existing ~/mbox file in the sidebar:
+# Uncomment to include an existing ~/mbox file in the mailbox browser ('gm' / 'y'):
 # mailboxes -label "mbox" "~/mbox"
 
 # Uncomment to pin a different default theme (see ~/.config/mutt/colors.muttrc):

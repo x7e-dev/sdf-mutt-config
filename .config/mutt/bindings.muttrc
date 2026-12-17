@@ -1,6 +1,6 @@
 # ==============================================================================
 # ~/.config/mutt/bindings.muttrc — SDF Public Access UNIX System
-# Vi-style navigation, live theme switching, sidebar controls, and URL picker.
+# Vi-style navigation, live theme switching, mailbox shortcuts, and URL picker.
 # ==============================================================================
 
 # Unbind 'g' so multi-key sequences ('gg', 'gr', 'g1'-'g5', etc.) work cleanly
@@ -45,12 +45,11 @@ macro pager       gP        "<enter-command>set pager_index_lines=12<enter>"    
 macro index,pager gh        "<enter-command>toggle help<enter>"                                        "Toggle top help bar"
 
 # ------------------------------------------------------------------------------
-# Sidebar Navigation (Ctrl+k / Ctrl+j / Ctrl+o / B)
+# Mailbox Navigation (works on SDF's Mutt without +USE_SIDEBAR)
 # ------------------------------------------------------------------------------
-bind  index,pager \Ck       sidebar-prev
-bind  index,pager \Cj       sidebar-next
-bind  index,pager \Co       sidebar-open
-bind  index,pager B         sidebar-toggle-visible
+macro index,pager gi        "<change-folder>!<enter>"                  "Go to Inbox (/mail/$USER)"
+macro index,pager gs        "<change-folder>+sent-mail<enter>"         "Go to Sent (+sent-mail)"
+macro index,pager gm        "<change-folder>?<toggle-mailboxes>"       "Browse all mailboxes"
 
 # ------------------------------------------------------------------------------
 # URL Extraction (urlscan / urlview) & Attachment Viewing

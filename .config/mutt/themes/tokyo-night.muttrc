@@ -21,14 +21,6 @@ color search            black           brightyellow
 color indicator         bold brightwhite brightblack
 color status            bold brightwhite black
 
-# Sidebar
-color sidebar_divider   brightblack     default
-color sidebar_spoolfile brightwhite     default
-color sidebar_new       brightblue      default
-color sidebar_flagged   brightred       default
-color sidebar_highlight brightwhite     brightblack
-color sidebar_indicator brightcyan      black
-
 # Index: Tree & Message States
 color tree              cyan            default
 color index             default         default         "~A"

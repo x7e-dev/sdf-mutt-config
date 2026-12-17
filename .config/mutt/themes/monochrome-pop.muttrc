@@ -22,14 +22,6 @@ color search            bold color232   color220
 color indicator         bold color232   color252
 color status            bold color220   color234
 
-# Sidebar
-color sidebar_divider   color239        default
-color sidebar_spoolfile bold color231   default
-color sidebar_new       bold color231   default
-color sidebar_flagged   bold color205   default
-color sidebar_highlight bold color232   color252
-color sidebar_indicator bold color220   color234
-
 # Index: Tree & Message States (evaluated top-to-bottom; last match wins)
 color tree              color243        default
 color index             color249        default         "~A"

@@ -3,10 +3,10 @@
 # Drop-in single-account Mutt configuration for SDF shell accounts.
 # ==============================================================================
 
-# Core behavior, /mail/$USER spool, ~/mail folders, formatting, and sidebar
+# Core behavior, /mail/$USER spool, ~/mail folders, and formatting
 source "~/.config/mutt/settings.muttrc"
 
-# Vi-style navigation, live theme toggles, sidebar controls, and URL extraction
+# Vi-style navigation, live theme toggles, mailbox shortcuts, and URL picker
 source "~/.config/mutt/bindings.muttrc"
 
 # Active terminal color theme (defaults to themes/cobalt-steel.muttrc)
