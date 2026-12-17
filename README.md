@@ -20,7 +20,7 @@ It works directly against SDF's local mail spool (`/mail/$USER`) and `~/mail` fo
 SSH into your SDF shell (`tty.sdf.org` or `arpa.sdf.org`), then fetch the repository:
 
 ```sh
-git clone <repo-url> ~/sdf-mutt-config
+git clone https://github.com/x7e-dev/sdf-mutt-config.git ~/sdf-mutt-config
 cd ~/sdf-mutt-config
 ```
 
@@ -51,7 +51,7 @@ From `~/sdf-mutt-config` on SDF:
 `install.sh` will:
 - Install configs into `~/.config/mutt/` (`0700`/`0600`), `~/.local/bin/mail-filter`, `~/.vim/after/ftplugin/mail.vim`, and `~/.urlview`.
 - Back up any modified existing config files to `~/.cache/mutt/backup-YYYYMMDD-HHMMSS/`.
-- Create `~/.config/mutt/local.muttrc`, `~/.config/mutt/signature`, and `~/.config/mutt/aliases` only if they do not already exist.
+- Create `~/.config/mutt/local.muttrc`, `~/.config/mutt/signature`, `~/.config/mutt/aliases`, and a baseline `~/.vimrc` (from `.vim/vimrc.example`, enabling `filetype plugin indent on` so `mail.vim` loads) only if they do not already exist.
 - Automatically add `~/mbox` to your sidebar in `local.muttrc` if you already have a non-empty `~/mbox`.
 
 ### 3. Check for a legacy `~/.muttrc`

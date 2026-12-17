@@ -1,0 +1,163 @@
+" ==============================================================================
+" ~/.vimrc
+" Portable, zero-plugin Vim 8/9 configuration (macOS, OpenBSD, FreeBSD & Linux).
+" Filetype-specific overrides live in ~/.vim/after/ftplugin/.
+" ==============================================================================
+
+" ------------------------------------------------------------------------------
+" Vi Compatibility & Security
+" ------------------------------------------------------------------------------
+" Disable Vi compatibility first; changing 'compatible' resets other options.
+set nocompatible
+
+" Disable modelines everywhere so untrusted files cannot execute Vim commands
+" or override security-sensitive options via embedded header/footer comments.
+set nomodeline
+set modelines=0
+
+" ------------------------------------------------------------------------------
+" Character Encoding
+" ------------------------------------------------------------------------------
+" Use UTF-8 internally; check for Unicode BOM before UTF-8, with Latin-1
+" as the final fallback when opening legacy 8-bit files.
+set encoding=utf-8
+set fileencodings=ucs-bom,utf-8,latin1
+
+" ------------------------------------------------------------------------------
+" Indentation Defaults
+" ------------------------------------------------------------------------------
+" Load built-in filetype detection, ftplugins, and indent scripts, plus any
+" user overrides under ~/.vim/after/ftplugin/ (Make, mail, pf, sh, YAML, etc.).
+filetype plugin indent on
+set tabstop=4
+set shiftwidth=4
+" Negative value makes <Tab>/<BS> follow 'shiftwidth' automatically.
+set softtabstop=-1
+set expandtab
+
+" ------------------------------------------------------------------------------
+" Editing, Search & Navigation
+" ------------------------------------------------------------------------------
+" Allow Backspace over auto-indentation, line breaks, and start of insert.
+set backspace=indent,eol,start
+
+set incsearch                   " Show matches incrementally while typing
+set hlsearch                    " Highlight all matches from the last search
+set ignorecase                  " Case-insensitive search by default...
+set smartcase                   " ...unless the pattern contains uppercase letters
+set hidden                      " Allow switching buffers with unsaved changes
+set scrolloff=5                 " Keep 5 context lines above/below the cursor
+set wildmenu                    " Interactive command-line completion menu
+set splitbelow                  " Open horizontal splits below the current window
+set splitright                  " Open vertical splits to the right
+set showcmd                     " Show incomplete Normal-mode commands
+set showmatch                   " Briefly jump to matching bracket on insert
+set autoread                    " Reload unmodified buffers changed externally
+set nojoinspaces                " Single space after '.', '?', '!' on 'J' join
+
+" Load built-in matchit package for enhanced '%' jumping across block keywords
+" (C/Perl/shell/HTML) without external plugins.
+if has('packages')
+    packadd! matchit
+endif
+
+" ------------------------------------------------------------------------------
+" UI, Whitespace Visibility & Key Mappings
+" ------------------------------------------------------------------------------
+set number                      " Display absolute line numbers
+set ruler                       " Show cursor line/column in status/command area
+set laststatus=2                " Always show the status line even with 1 window
+
+" Characters shown when ':set list' is toggled on (tabs, trailing spaces, wraps).
+set listchars=tab:»·,trail:•,extends:›,precedes:‹,nbsp:␣
+
+" Clear search highlighting with <Leader><Space> (default Leader is '\').
+nnoremap <silent> <Leader><Space> :nohlsearch<CR>
+
+" Toggle visible whitespace characters with <Leader>l.
+nnoremap <silent> <Leader>l       :set list!<CR>
+
+" ------------------------------------------------------------------------------
+" System Clipboard
+" ------------------------------------------------------------------------------
+" Guarded for headless builds (e.g., OpenBSD vim--no_x11). Where X11 CLIPBOARD
+" ('unnamedplus') exists, sync both CLIPBOARD and PRIMARY/macOS pasteboard.
+if has('clipboard')
+    if has('unnamedplus')
+        set clipboard=unnamedplus,unnamed
+    else
+        set clipboard=unnamed
+    endif
+endif
+
+" ------------------------------------------------------------------------------
+" Root Hygiene, Swap & Persistent Undo
+" ------------------------------------------------------------------------------
+" When running as root (directly or via sudo/doas), disable viminfo, swap,
+" backup, and persistent undo to avoid leaking edit history into /root or
+" creating root-owned state files inside an unprivileged user's ~/.vim/.
+let s:is_root = ($USER ==# 'root' || $LOGNAME ==# 'root' || !empty($SUDO_USER) || !empty($DOAS_USER))
+if s:is_root
+    set viminfo=
+    set noswapfile
+    set nobackup
+    set nowritebackup
+    if has('persistent_undo')
+        set noundofile
+    endif
+else
+    " Centralize swap files outside project/repo trees; trailing '//' encodes
+    " the full path into swap filenames to prevent basename collisions.
+    if !isdirectory(expand('~/.vim/swap'))
+        call mkdir(expand('~/.vim/swap'), 'p', 0700)
+    endif
+    set directory=~/.vim/swap//
+
+    " Enable persistent undo across sessions if compiled with +persistent_undo.
+    if has('persistent_undo')
+        if !isdirectory(expand('~/.vim/undodir'))
+            call mkdir(expand('~/.vim/undodir'), 'p', 0700)
+        endif
+        set undodir=~/.vim/undodir
+        set undofile
+    endif
+endif
+
+" ------------------------------------------------------------------------------
+" Secure Temp Files & Secrets
+" ------------------------------------------------------------------------------
+" Never write swap, backup, or undo files for temporary scratch paths, Mutt
+" draft buffers, keyrings, password files, or encrypted/private key files.
+augroup SecureTempFiles
+    autocmd!
+    autocmd BufNewFile,BufRead /tmp/*,/private/tmp/*,/dev/shm/*,/var/tmp/*,~/.cache/mutt/tmp/*
+        \ setlocal noswapfile nobackup nowritebackup | if has('persistent_undo') | setlocal noundofile | endif
+    autocmd BufNewFile,BufRead ~/.gnupg/*,~/.ssh/*,/etc/mail/secrets,/etc/master.passwd,/etc/shadow,*.key,*.pem,*.age,*.gpg,*.asc
+        \ setlocal noswapfile nobackup nowritebackup | if has('persistent_undo') | setlocal noundofile | endif
+augroup END
+
+" ------------------------------------------------------------------------------
+" Cursor Position Restoration
+" ------------------------------------------------------------------------------
+" Jump to the last recorded cursor position ('") when reopening a file, except
+" for commit messages and email drafts where starting at line 1 is expected.
+augroup RestoreCursor
+    autocmd!
+    autocmd BufReadPost *
+        \ if &filetype !~# '\v^(gitcommit|gitrebase|mail)$'
+        \ && line("'\"") >= 1 && line("'\"") <= line("$")
+        \ | execute 'normal! g`"'
+        \ | endif
+augroup END
+
+" ------------------------------------------------------------------------------
+" Syntax Highlighting & Colorscheme
+" ------------------------------------------------------------------------------
+" Use 'lunaperche' (built into Vim 9+); catch E185 and fall back cleanly to
+" 'slate' on Vim 8.x hosts (e.g., RHEL 9 / Oracle Linux 9).
+syntax on
+try
+    colorscheme lunaperche
+catch /^Vim\%((\a\+)\)\=:E185/
+    silent! colorscheme slate
+endtry

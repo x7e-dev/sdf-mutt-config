@@ -219,6 +219,18 @@ else
 	say_ok "created   ~/.config/mutt/aliases"
 fi
 
+if [ -f "${SCRIPT_DIR}/.vim/vimrc.example" ]; then
+	if [ -f "${TARGET_HOME}/.vimrc" ] || [ -f "${TARGET_HOME}/.vim/vimrc" ]; then
+		say_ok "kept existing Vim config (~/.vimrc or ~/.vim/vimrc)"
+	elif [ "$DRY_RUN" -eq 1 ]; then
+		say_dry "create    ~/.vimrc (baseline from .vim/vimrc.example, mode 644)"
+	else
+		cp "${SCRIPT_DIR}/.vim/vimrc.example" "${TARGET_HOME}/.vimrc"
+		chmod 644 "${TARGET_HOME}/.vimrc"
+		say_ok "created   ~/.vimrc (baseline from .vim/vimrc.example, mode 644)"
+	fi
+fi
+
 if [ "$BACKUPS" -gt 0 ]; then
 	say_info "Backed up ${BACKUPS} modified file(s) to ${BACKUP_DIR}"
 fi
