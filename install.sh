@@ -254,6 +254,17 @@ else
 	say_ok "TERM=${_term} (${_colors} colors)"
 fi
 
+_locale="${LC_ALL:-${LC_CTYPE:-${LANG:-C}}}"
+case "$_locale" in
+	*[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*)
+		say_ok "locale=${_locale} (UTF-8)"
+		;;
+	*)
+		say_warn "locale=${_locale} is not UTF-8 (Unicode thread trees may render as '?' or mojibake)."
+		say_info "Add 'export LC_CTYPE=en_US.UTF-8' to ~/.profile, or 'set ascii_chars = yes' to ~/.config/mutt/local.muttrc"
+		;;
+esac
+
 _spool="/mail/${USER:-}"
 if [ -n "${USER:-}" ] && [ -e "$_spool" ]; then
 	say_ok "mail spool found at ${_spool}"
