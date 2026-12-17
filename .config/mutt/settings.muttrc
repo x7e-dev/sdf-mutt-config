@@ -5,6 +5,14 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
+# Subshell Environment (NetBSD /bin/sh Hygiene)
+# ------------------------------------------------------------------------------
+# NetBSD's /bin/sh sources $ENV even for non-interactive subshells (-c).
+# On SDF, $ENV often points to a ksh init file using ksh-only builtins like
+# 'typeset', which leaks "typeset: not found" into Mutt's curses display.
+unsetenv ENV
+
+# ------------------------------------------------------------------------------
 # Identity & Local MTA
 # ------------------------------------------------------------------------------
 # Set your display name in ~/.config/mutt/local.muttrc (e.g. set realname = "...")
