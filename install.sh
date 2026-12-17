@@ -242,6 +242,18 @@ if [ -f "${TARGET_HOME}/.muttrc" ]; then
 	say_info "Run: mv ~/.muttrc ~/.muttrc.bak"
 fi
 
+_term="${TERM:-unset}"
+_colors="$(tput colors 2>/dev/null || echo 0)"
+case "$_colors" in
+	''|*[!0-9]*) _colors=0 ;;
+esac
+if [ "$_colors" -lt 256 ]; then
+	say_warn "TERM=${_term} reports ${_colors} colors (SDF often defaults to vt100)."
+	say_info "For 256-color themes, run: export TERM=xterm-256color (and add it to ~/.profile)"
+else
+	say_ok "TERM=${_term} (${_colors} colors)"
+fi
+
 _spool="/mail/${USER:-}"
 if [ -n "${USER:-}" ] && [ -e "$_spool" ]; then
 	say_ok "mail spool found at ${_spool}"

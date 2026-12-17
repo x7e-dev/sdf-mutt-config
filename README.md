@@ -115,7 +115,7 @@ All personal tweaks go in `~/.config/mutt/local.muttrc` so re-running `./install
 
 - **Alpine / Pine coexistence**: Default `record` (`+sent-mail`) and `postponed` (`+postponed-msgs`) match Alpine's folder names inside `~/mail` so you don't end up with duplicate folders.
 - **Different spool or MetaArray `~/Maildir`**: If your account uses `/var/mail/$USER` or `procmail` + `~/Maildir`, uncomment the Maildir block in `~/.config/mutt/local.muttrc` (see `.config/mutt/local.muttrc.example`).
-- **16-color terminals**: If your SSH client doesn't support 256 colors, press `gN` inside Mutt or add `source "~/.config/mutt/themes/tokyo-night.muttrc"` to `~/.config/mutt/local.muttrc`.
+- **No colors (`TERM=vt100`)**: SDF shell accounts often default to `TERM=vt100` (monochrome). Add `export TERM=xterm-256color` to your `~/.profile` on SDF (or run `TERM=xterm-256color mutt`) to enable the 256-color themes. If your SSH client is limited to 16 colors, press `gN` inside Mutt or add `source "~/.config/mutt/themes/tokyo-night.muttrc"` to `~/.config/mutt/local.muttrc`.
 - **Custom editor**: `settings.muttrc` uses `vim` if available and falls back to `$EDITOR` or `vi`. Override it in `local.muttrc` with `set editor = "nano"` (or `mg`, `nvi`, etc.).
 
 ## License

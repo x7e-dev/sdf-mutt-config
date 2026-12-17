@@ -64,8 +64,10 @@ set quit                        = ask-yes
 # ------------------------------------------------------------------------------
 # Composition & Plain-Text Outbound Hygiene
 # ------------------------------------------------------------------------------
-# Uses vim if installed (jumping straight past headers), else falls back to $EDITOR/vi
-set editor                      = "sh -c 'if command -v vim >/dev/null 2>&1; then exec vim +\":silent! /^$/\" -c noh \"$1\"; else exec \"${EDITOR:-vi}\" \"$1\"; fi' _"
+# Uses vim if installed (opens a clean blank body line right below the headers
+# so replies sit cleanly at the top for webmail users without breaking headers),
+# else falls back to $EDITOR or vi
+set editor                      = "sh -c 'if command -v vim >/dev/null 2>&1; then exec vim +\":silent! /^$/\" +\":put _\" -c noh \"$1\"; else exec \"${EDITOR:-vi}\" \"$1\"; fi' _"
 set edit_headers                = yes
 set fast_reply                  = yes
 set abort_nosubject             = yes
